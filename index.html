@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kids Math Practice</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>Math Practice</h1>
+      <p>Let's have some fun with numbers!</p>
+      <div id="theme-tags" class="theme-tags"></div>
+    </header>
+
+    <main>
+      <section class="config-panel">
+        <div class="config-group">
+          <label for="num1-digits">第一个数字</label>
+          <select id="num1-digits">
+            <option value="1">1位 (1-9)</option>
+            <option value="2">2位 (10-99)</option>
+            <option value="3">3位 (100-999)</option>
+            <option value="4">4位 (1000-9999)</option>
+          </select>
+        </div>
+
+        <div class="config-group">
+          <label for="operator">运算符</label>
+          <select id="operator">
+            <option value="+">+</option>
+            <option value="-">-</option>
+            <option value="*">×</option>
+            <option value="/">÷</option>
+          </select>
+        </div>
+
+        <div class="config-group">
+          <label for="num2-digits">第二个数字</label>
+          <select id="num2-digits">
+            <option value="1">1位 (1-9)</option>
+            <option value="2">2位 (10-99)</option>
+            <option value="3">3位 (100-999)</option>
+            <option value="4">4位 (1000-9999)</option>
+          </select>
+        </div>
+
+        <button id="generate-btn" class="primary-btn">生成 10 题</button>
+      </section>
+
+      <section id="error-message" class="error-message hidden"></section>
+
+      <section id="questions-section" class="questions-section hidden">
+        <ul id="questions-list" class="questions-list"></ul>
+        
+        <div class="action-footer">
+          <button id="submit-btn" class="primary-btn submit-btn">提交答案</button>
+        </div>
+      </section>
+
+      <section id="result-section" class="result-section hidden">
+        <div class="score-card">
+          <h2 id="score-text">100 分</h2>
+          <p id="feedback-text">太棒了！</p>
+        </div>
+        <button id="restart-btn" class="secondary-btn">再来 10 题</button>
+      </section>
+    </main>
+  </div>
+  
+  <div id="sticker-container" class="sticker-container"></div>
+
+  <script src="./js/mathGen.js"></script>
+  <script src="./js/theme.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
