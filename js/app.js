@@ -9,26 +9,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const scoreText = document.getElementById('score-text');
   const feedbackText = document.getElementById('feedback-text');
   const btnRestart = document.getElementById('restart-btn');
-  const themeTagsContainer = document.getElementById('theme-tags');
+  const errorList = document.getElementById('error-list');
+  const errorListContainer = document.getElementById('error-list-container');
 
   // State
   let currentQuestions = [];
   
-  // Initialize Theme
-  function refreshTheme() {
-    const activeTags = window.ThemeEngine.applyRandomTheme();
-    themeTagsContainer.innerHTML = '';
-    activeTags.forEach(tag => {
-      const span = document.createElement('span');
-      span.className = 'theme-tag';
-      span.innerText = `${tag.role}: ${tag.name}`;
-      span.style.backgroundColor = tag.color;
-      themeTagsContainer.appendChild(span);
-    });
-  }
-
-  // Load initial theme
-  refreshTheme();
+  // Load initial theme without polluting DOM tags
+  window.ThemeEngine.applyRandomTheme();
 
   // Validate on change
   function validate() {
@@ -61,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       currentQuestions = window.MathGen.generateQuestions(config, 10);
       renderQuestions(currentQuestions);
-      refreshTheme(); // Refresh theme every time we generate
+      window.ThemeEngine.applyRandomTheme(); // Refresh theme every time we generate
       
       questionsSection.classList.remove('hidden');
       resultSection.classList.add('hidden');
@@ -78,9 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const li = document.createElement('li');
       li.className = 'question-item';
       
-      const numSpan = document.createElement('span');
-      numSpan.className = 'question-number';
-      numSpan.innerText = `${index + 1}.`;
+      const badge = document.createElement('span');
+      badge.className = 'question-badge';
+      badge.innerText = `Q${index + 1}`;
 
       const textSpan = document.createElement('span');
       textSpan.className = 'question-text';
@@ -91,26 +79,15 @@ document.addEventListener('DOMContentLoaded', () => {
       input.className = 'question-input';
       input.id = `input-${index}`;
       input.dataset.index = index;
+      input.placeholder = "?";
 
       const feedback = document.createElement('div');
       feedback.className = 'question-feedback';
       feedback.id = `feedback-${index}`;
 
-      li.appendChild(numSpan);
+      li.appendChild(badge);
       li.appendChild(textSpan);
-      
-      const wrapper = document.createElement('div');
-      wrapper.style.display = 'flex';
-      wrapper.style.flexDirection = 'column';
-      wrapper.appendChild(input);
-
-      const correctAns = document.createElement('span');
-      correctAns.className = 'correct-answer hidden';
-      correctAns.id = `correct-${index}`;
-      correctAns.innerText = q.answer;
-      wrapper.appendChild(correctAns);
-
-      li.appendChild(wrapper);
+      li.appendChild(input);
       li.appendChild(feedback);
 
       questionsList.appendChild(li);
@@ -130,16 +107,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (hasEmpty) {
-        alert('还有题目未做完呀~ 补充完整再交吧！');
+        alert('还有题目还没做完哦，检查一下吧！');
         return;
     }
 
     let correctCount = 0;
+    const errors = [];
+    errorList.innerHTML = '';
 
     currentQuestions.forEach((q, i) => {
         const input = document.getElementById(`input-${i}`);
         const feedback = document.getElementById(`feedback-${i}`);
-        const correctNode = document.getElementById(`correct-${i}`);
         
         // Remove focus logic
         input.readOnly = true;
@@ -148,13 +126,14 @@ document.addEventListener('DOMContentLoaded', () => {
             correctCount++;
             feedback.innerHTML = '✅';
             feedback.className = 'question-feedback correct';
-            correctNode.classList.add('hidden');
         } else {
             feedback.innerHTML = '❌';
             feedback.className = 'question-feedback wrong';
-            correctNode.classList.remove('hidden');
             input.style.borderColor = '#d63031';
             input.style.color = '#d63031';
+            
+            // Log error
+            errors.push(`第 ${i + 1} 题：${q.text} ${q.answer} （你的答案：${input.value}）`);
         }
     });
 
@@ -163,11 +142,23 @@ document.addEventListener('DOMContentLoaded', () => {
     scoreText.innerText = `${score} 分`;
 
     if (score === 100) {
-        feedbackText.innerText = "太棒了！全部答对啦！🎉";
+        feedbackText.innerText = "太完美了！全部答对！🎉💯";
+        errorListContainer.classList.add('hidden');
     } else if (score >= 80) {
-        feedbackText.innerText = "很不错哦，继续努力！🌟";
+        feedbackText.innerText = "表现非常棒，再接再厉！🌟";
+    } else if (score >= 60) {
+        feedbackText.innerText = "及格啦，不过还有提升空间哦！加油！✨";
     } else {
-        feedbackText.innerText = "不要灰心，再试一次吧！💪";
+        feedbackText.innerText = "不要灰心，再复习一下重来一次吧！💪";
+    }
+
+    if (errors.length > 0) {
+        errorListContainer.classList.remove('hidden');
+        errors.forEach(errText => {
+            const li = document.createElement('li');
+            li.innerHTML = errText.replace(/（你的答案：(.*)）/, '（你的答案：<span style="color:#d63031;">$1</span>）');
+            errorList.appendChild(li);
+        });
     }
 
     btnSubmit.classList.add('hidden');
@@ -178,7 +169,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnRestart.addEventListener('click', () => {
-      // Re-generate automatically instead of just clearing
+      // Re-generate automatically to restart
       btnGenerate.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });

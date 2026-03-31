@@ -73,7 +73,7 @@ window.MathGen = (function() {
         // C must be integer >= 1
         // A must be in [r1.min, r1.max]
         // B * C = A => C is in [ceil(r1.min/B), floor(r1.max/B)]
-        let minC = Math.ceil(r1.min / num2);
+        let minC = Math.max(3, Math.ceil(r1.min / num2));
         let maxC = Math.floor(r1.max / num2);
         
         if (minC > maxC) { attempts++; continue; }

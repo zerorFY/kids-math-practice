@@ -12,7 +12,6 @@
     <header>
       <h1>Math Practice</h1>
       <p>Let's have some fun with numbers!</p>
-      <div id="theme-tags" class="theme-tags"></div>
     </header>
 
     <main>
@@ -64,8 +63,12 @@
         <div class="score-card">
           <h2 id="score-text">100 分</h2>
           <p id="feedback-text">太棒了！</p>
+          <div id="error-list-container" class="hidden">
+            <h3>错题回顾</h3>
+            <ul id="error-list" class="error-list"></ul>
+          </div>
         </div>
-        <button id="restart-btn" class="secondary-btn">再来 10 题</button>
+        <button id="restart-btn" class="primary-btn restart-btn">再来 10 题</button>
       </section>
     </main>
   </div>

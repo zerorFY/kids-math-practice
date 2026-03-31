@@ -142,9 +142,15 @@ window.ThemeEngine = (function() {
         span.className = 'sticker';
         span.innerText = emojiList[Math.floor(Math.random() * emojiList.length)];
         
-        // Random placement
-        span.style.left = Math.random() * 90 + 'vw';
-        span.style.top = Math.random() * 90 + 'vh';
+        // Random placement constrained to edges to avoid covering cards
+        const isSideEdge = Math.random() > 0.5;
+        if (isSideEdge) {
+            span.style.left = (Math.random() > 0.5 ? Math.random() * 10 : 85 + Math.random() * 10) + 'vw';
+            span.style.top = Math.random() * 80 + 10 + 'vh';
+        } else {
+            span.style.left = Math.random() * 90 + 'vw';
+            span.style.top = (Math.random() > 0.5 ? Math.random() * 10 : 85 + Math.random() * 10) + 'vh';
+        }
         span.style.fontSize = (Math.random() * 2 + 1.5) + 'rem';
         
         // Random float duration and delay
