@@ -81,6 +81,16 @@ window.ThemeEngine = (function() {
     return arr;
   }
 
+  function getContrastYIQ(rgbaStr) {
+    const match = rgbaStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) return '#1a1a1a'; // default dark text
+    const r = parseInt(match[1], 10);
+    const g = parseInt(match[2], 10);
+    const b = parseInt(match[3], 10);
+    const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+    return (yiq >= 128) ? '#111111' : '#ffffff'; // returns black for light bg, white for dark bg
+  }
+
   function applyRandomTheme() {
     const shuffled = shuffle(themeKeys);
     
@@ -105,6 +115,10 @@ window.ThemeEngine = (function() {
     root.style.setProperty('--card-bg', subTheme1.cardBg);
     root.style.setProperty('--card-border', subTheme1.cardBorder);
     root.style.setProperty('--card-radius', subTheme1.cardRadius);
+
+    // Generate contrast text for card
+    const cardTextContrast = getContrastYIQ(subTheme1.cardBg);
+    root.style.setProperty('--card-text-contrast', cardTextContrast);
 
     // Apply Sub 2
     root.style.setProperty('--accent-primary', subTheme2.accentPrimary);
