@@ -81,14 +81,28 @@ window.ThemeEngine = (function() {
     return arr;
   }
 
-  function getContrastYIQ(rgbaStr) {
-    const match = rgbaStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!match) return '#1a1a1a'; // default dark text
-    const r = parseInt(match[1], 10);
-    const g = parseInt(match[2], 10);
-    const b = parseInt(match[3], 10);
+  function getContrastYIQ(colorStr) {
+    let r, g, b;
+    if (colorStr.startsWith('#')) {
+      const hex = colorStr.replace('#', '');
+      if (hex.length === 3) {
+        r = parseInt(hex[0]+hex[0], 16);
+        g = parseInt(hex[1]+hex[1], 16);
+        b = parseInt(hex[2]+hex[2], 16);
+      } else {
+        r = parseInt(hex.substring(0,2), 16);
+        g = parseInt(hex.substring(2,4), 16);
+        b = parseInt(hex.substring(4,6), 16);
+      }
+    } else {
+      const match = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!match) return '#1f2937'; // default dark text
+      r = parseInt(match[1], 10);
+      g = parseInt(match[2], 10);
+      b = parseInt(match[3], 10);
+    }
     const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-    return (yiq >= 128) ? '#111111' : '#ffffff'; // returns black for light bg, white for dark bg
+    return (yiq >= 128) ? '#1f2937' : '#ffffff'; // returns dark gray for light bg, white for dark bg
   }
 
   function applyRandomTheme() {
@@ -119,6 +133,10 @@ window.ThemeEngine = (function() {
     // Generate contrast text for card
     const cardTextContrast = getContrastYIQ(subTheme1.cardBg);
     root.style.setProperty('--card-text-contrast', cardTextContrast);
+
+    // Generate contrast text for input
+    const inputTextContrast = getContrastYIQ(subTheme2.inputBg);
+    root.style.setProperty('--input-text-contrast', inputTextContrast);
 
     // Apply Sub 2
     root.style.setProperty('--accent-primary', subTheme2.accentPrimary);
